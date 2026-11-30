@@ -1,0 +1,64 @@
+{
+  "idweb": "26-115350",
+  "id": "26_115350",
+  "contractfolderid": null,
+  "objet": "TRAVAUX DE RENOVATION DE LA MEDIATHEQUE DE VIEUX-HABITANTS",
+  "filename": "26-115350",
+  "famille": "MAPA",
+  "code_departement": [
+    "971"
+  ],
+  "code_departement_prestation": null,
+  "famille_libelle": "Marchés <90 k€ (MAPA)",
+  "dateparution": "2026-11-27",
+  "datefindiffusion": "2027-02-24",
+  "datelimitereponse": "2026-12-23T12:00:00+00:00",
+  "nomacheteur": "Commune de Vieux-habitants",
+  "titulaire": null,
+  "perimetre": "MAPA",
+  "type_procedure": "PROCEDURE_ADAPTE",
+  "soustype_procedure": null,
+  "procedure_libelle": "Procédure Adaptée",
+  "procedure_categorise": "PROCEDURE_ADAPTE/",
+  "nature": "APPEL_OFFRE",
+  "sousnature": null,
+  "nature_libelle": "Avis de marché",
+  "sousnature_libelle": null,
+  "nature_categorise": "appeloffre/standard",
+  "nature_categorise_libelle": "Avis de marché/",
+  "criteres": null,
+  "marche_public_simplifie": null,
+  "marche_public_simplifie_label": null,
+  "etat": "INITIAL",
+  "descripteur_code": [
+    "230",
+    "264",
+    "33"
+  ],
+  "dc": [
+    "230",
+    "264",
+    "33"
+  ],
+  "descripteur_libelle": [
+    "Mobilier",
+    "Peinture (travaux)",
+    "Bâtiment"
+  ],
+  "type_marche": [
+    "TRAVAUX"
+  ],
+  "type_marche_facette": [
+    "Travaux"
+  ],
+  "type_avis": [
+    "5",
+    "1"
+  ],
+  "annonce_lie": null,
+  "annonces_anterieures": null,
+  "source_schema": "3.2.5",
+  "gestion": "{\"REFERENCE\": {\"IDWEB\": \"26-115350\", \"TYPE_AVIS\": {\"FAMILLE\": {\"MAPA\": \"\"}, \"PERIMETRE\": {\"MAPA\": \"\"}, \"NATURE\": {\"APPEL_OFFRE\": \"\"}, \"STATUT\": {\"INITIAL\": \"\"}}}, \"INDEXATION\": {\"SCHEMA\": \"3.2.5\", \"NOMORGANISME\": \"Commune de Vieux-habitants\", \"TYPE_PROCEDURE\": {\"PROCEDURE_ADAPTE\": \"\"}, \"DATE_PUBLICATION\": \"2026-11-27\", \"DATE_LIMITE_REPONSE\": \"2026-12-23T12:00:00.000-04:00\", \"DATE_FIN_DIFFUSION\": \"2027-02-24\", \"DESCRIPTEURS\": {\"DESCRIPTEUR\": [{\"CODE\": \"230\", \"LIBELLE\": \"Mobilier\"}, {\"CODE\": \"264\", \"LIBELLE\": \"Peinture (travaux)\"}, {\"CODE\": \"33\", \"LIBELLE\": \"Bâtiment\"}]}, \"NATURE_MARCHE\": {\"TRAVAUX\": \"\"}, \"DEP_PUBLICATION\": \"971\", \"RESUME_OBJET\": \"TRAVAUX DE RENOVATION DE LA MEDIATHEQUE DE VIEUX-HABITANTS\"}}",
+  "donnees": "{\"MAPA\": {\"organisme\": {\"correspondantPRM\": {\"nom\": \"RODE Marie-Françoise\"}, \"acheteurPublic\": \"Commune de Vieux-habitants\", \"adr\": {\"voie\": {\"nomvoie\": \"Bld des habissois souverains\"}, \"cp\": \"97119\", \"ville\": \"Vieux-Habitants\"}, \"coord\": {\"tel\": \"+33 590984202\", \"mel\": \"mariefrancoise.rode@villedevieuxhabitants.fr\", \"url\": \"https://www.villedevieuxhabitants.fr/\"}, \"urlProfilAcheteur\": \"https://www.eguadeloupe.com/index.php?page=Entreprise.EntrepriseDetailsConsultation&id=510137&orgAcronyme=ega2j\"}, \"initial\": {\"natureMarche\": {\"travaux\": \"\"}, \"description\": {\"objet\": \"TRAVAUX DE RENOVATION DE LA MEDIATHEQUE DE VIEUX-HABITANTS\", \"lieuExecutionLivraison\": {\"voie\": {\"nomvoie\": \"Bld des habissois souverains\"}, \"cp\": \"97119\", \"ville\": \"Vieux-Habitants\"}}, \"caracteristiques\": {\"variantes\": {\"non\": {\"@xsi:type\": \"xs:string\"}}, \"principales\": \"TRAVAUX DE RENOVATION DE LA MEDIATHEQUE DE VIEUX-HABITANTS\"}, \"duree\": {\"nbMois\": \"3\"}, \"procedure\": {\"procedureAdaptee\": \"\"}, \"delais\": {\"receptionOffres\": \"2026-12-23T12:00:00.000-04:00\"}, \"renseignements\": {\"idMarche\": \"26-TX-08\"}, \"lots\": {\"lot\": [{\"numLot\": \"1\", \"description\": \"DEMOLITION/GROS OEUVRE\"}, {\"numLot\": \"2\", \"description\": \"REVETEMENT DE SOL\"}, {\"numLot\": \"3\", \"description\": \"MENUISERIE BOIS/AGENCEMENT\"}, {\"numLot\": \"4\", \"description\": \"MENUISERIE ALUMINIUM/SERRURERIE/VITRERIE\"}, {\"numLot\": \"5\", \"description\": \"PLOMBERIE VENTILATION\"}, {\"numLot\": \"6\", \"description\": \"ELECTRICITE/LUMINAIRE\"}, {\"numLot\": \"7\", \"description\": \"CLOISON/FAUX PLAFOND/REVETEMENT MUR\"}, {\"numLot\": \"8\", \"description\": \"PEINTURE/SIGNALITIQUE\"}, {\"numLot\": \"9\", \"description\": \"MOBILIER STANDARD\"}]}}}}",
+  "url_avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-115350"
+}

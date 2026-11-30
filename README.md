@@ -1,258 +1,149 @@
-# APPAO
+# Appao
 
-Plateforme de réponse aux appels d'offres publics assistée par IA, pour FrenchFlair.
+Appao est l'outil interne de veille des appels d'offres de FrenchFlair. Il collecte les avis de marché publiés au BOAMP, écarte le bruit par une liste de mots-clés, fait classer le reste par l'IA (Claude) en « peut faire », « peut apprendre » ou « ne peut pas », puis laisse les experts décider GO ou NO-GO. Chaque NO-GO justifié devient une règle que l'IA applique aux tris suivants.
 
-> **État du projet : cadrage.** Le dépôt ne contient pour l'instant que le PRD ([`APPAO_PRD.docx`](APPAO_PRD.docx), V1 et V2, statut « à valider », 18 novembre 2026). Aucun code n'existe encore ; la pile technique et l'hébergement ne sont pas choisis (voir [Questions ouvertes](#questions-ouvertes)). Ce README résume le PRD et documente l'API du BOAMP telle qu'elle a été testée. En cas d'écart, le PRD fait foi.
+La version 1 tourne uniquement en local, sur le poste du développeur. Il n'y a aucun déploiement.
 
-## Sommaire
+## Prérequis
 
-- [Pourquoi APPAO](#pourquoi-appao)
-- [Règles de fiabilité](#règles-de-fiabilité)
-- [Profils et droits](#profils-et-droits)
-- [Parcours de réponse](#parcours-de-réponse)
-- [Base de connaissances](#base-de-connaissances)
-- [Feuille de route](#feuille-de-route)
-- [Intégration BOAMP](#intégration-boamp)
-- [Exigences non fonctionnelles](#exigences-non-fonctionnelles)
-- [Hors périmètre](#hors-périmètre)
-- [Questions ouvertes](#questions-ouvertes)
+- **Node.js 24** : vérifiez avec `node --version`.
+- **Docker**, démarré : la base de données Supabase locale tourne dans des conteneurs Docker. Vérifiez avec `docker --version`.
+- Une **clé d'API Claude** (Anthropic) pour le tri par l'IA. Sans clé, Appao fonctionne mais s'arrête après le tri par mots-clés : les offres retenues attendent le tri.
 
-## Pourquoi APPAO
+La CLI Supabase n'a pas besoin d'être installée : elle fait partie des dépendances du projet et se lance par `npx supabase …`.
 
-FrenchFlair intervient sur la diversité et l'inclusion, le handicap en entreprise, la RSE et la QVCT. Des marchés publics correspondent à ces expertises, mais FrenchFlair n'y répond pas : une réponse coûte environ 1,5 jour-homme d'un profil senior, rare et sollicité ailleurs.
+## Première installation
 
-**Objectif :** transférer la production d'une réponse du senior vers un préparateur moins expert, le senior ne conservant que deux points de validation (GO/NO-GO, puis dossier final). Le savoir-faire doit résider dans la base de connaissances et dans les règles de l'outil, pas dans la mémoire d'une personne : tout dossier doit pouvoir être repris par quelqu'un d'autre à n'importe quelle étape.
+Lancez les commandes suivantes, dans l'ordre, depuis la racine du projet.
 
-Particularité des marchés visés : l'acheteur impose son propre cadre de réponse (cadre de réponse technique, BPU ou DPGF). APPAO **remplit les documents de l'acheteur** ; il ne produit pas de dossier au format FrenchFlair.
-
-| Indicateur | Aujourd'hui | Cible |
-|---|---|---|
-| Temps senior par réponse | 1,5 jour-homme | À fixer (proposition : 0,5 j-h max) |
-| Réponses déposées par an | 1 | À fixer |
-| Exigences du DCE couvertes à la validation finale | Non mesuré | 100 % |
-| Contenus non sourcés dans le dossier déposé | Non mesuré | 0 |
-| Coût complet par réponse (temps humain + API) | Non mesuré | À fixer |
-
-## Règles de fiabilité
-
-Non négociables, elles priment sur la vitesse et le confort. Toute contribution au code doit les respecter.
-
-1. **Seul le corpus validé parle au nom de FrenchFlair** (couche A de la base de connaissances).
-2. **Aucun contenu sans source** : tout texte proposé par l'IA cite ses sources, visibles en regard.
-3. **Pas de source, pas d'invention** : un manque produit un marqueur `[À COMPLÉTER]`, jamais un texte plausible.
-4. **Aucun montant généré par l'IA** : les prix sont calculés de façon déterministe depuis la grille tarifaire, ou saisis par un humain.
-5. Aucune référence client, aucun chiffre, aucun nom d'intervenant hors corpus validé.
-6. Toute information extraite du DCE porte sa localisation (document, page).
-7. **La décision appartient à un humain** : ni score de succès, ni estimation de concurrence, ni estimation de prix.
-8. Les données publiques complètent les données internes sans s'y substituer : des montants d'attribution publics peuvent être affichés à titre indicatif, sourcés et datés ; le prix reste fixé par un humain, avec motivation tracée.
-9. Aucune source n'est citable sans validation humaine, y compris les textes issus de la veille réglementaire.
-10. Un dossier comportant un `[À COMPLÉTER]` ou une exigence non couverte ne peut pas être validé.
-
-## Profils et droits
-
-Une seule entreprise, des comptes nominatifs, cinq profils fixes (non configurables), cumulables. Tous les droits sont contrôlés côté serveur.
-
-| Profil | Rôle |
-|---|---|
-| **Administrateur** | Comptes et profils, clé d'API Anthropic, tarifs de l'API, coûts horaires, budget ; seul à voir les temps et coûts de tous |
-| **Valideur** (senior) | GO/NO-GO, validation des blocs et des textes réglementaires, validation du dossier final |
-| **Préparateur** | Crée le dossier, vérifie l'extraction, complète les réponses, remplit les pièces, propose des blocs |
-| **Contributeur expert** | Propose et relit les blocs de ses domaines ; n'accède ni aux dossiers ni aux prix |
-| **Lecteur** | Consultation seule (hors offre financière et coûts) |
-
-Un dossier ne peut pas être validé par la personne qui l'a préparé, sauf dérogation motivée et tracée. La matrice complète des droits figure en section 3.2 du PRD.
-
-## Parcours de réponse
-
-| # | Étape | Acteur | Epic |
-|---|---|---|---|
-| 1 | Création du dossier et dépôt du DCE | Préparateur | E2 |
-| 2 | Extraction et matrice de conformité | IA, puis préparateur | E3 |
-| 3 | Pré-qualification | IA, puis préparateur | E4, E12 |
-| 4 | **Décision GO/NO-GO — point de validation 1** | Valideur | E4 |
-| 5 | Réponse technique (cadre de l'acheteur, sources visibles) | IA, puis préparateur | E6 |
-| 6 | Offre financière (BPU/DPGF, calcul déterministe) | Préparateur | E7 |
-| 7 | Pièces administratives | Préparateur | E8 |
-| 8 | Contrôle final automatique | Outil | E9 |
-| 9 | **Validation finale — point de validation 2** | Valideur | E9 |
-| 10 | Export aux formats de l'acheteur, dépôt manuel | Préparateur | E9 |
-| 11 | Clôture : résultat, motifs, capitalisation | Préparateur | E10, E12 |
-
-## Base de connaissances
-
-Quatre couches, distinguées par l'usage autorisé de leur contenu :
-
-| Couche | Contenu | Usage autorisé | Version |
-|---|---|---|---|
-| **A. Corpus validé** | Blocs validés : présentation, références, intervenants, méthodologies, moyens, pièces administratives, grille tarifaire | Seule source des textes qui parlent au nom de FrenchFlair | V1 |
-| **B. Archives** | Plaquettes, rapports, propositions, réponse déjà produite | Recherche uniquement ; rien n'en sort sans devenir un bloc validé de la couche A | V1 |
-| **C. Réglementation** | Commande publique (V1), réglementation métier (V2) | Citable comme réglementation, avec source, version et dates ; jamais comme fait sur FrenchFlair | V1, V2 |
-| **D. Historique** | Dossiers FrenchFlair clos (V1), données d'attribution publiques (V2) | Rappel des dossiers similaires et des motifs communiqués ; montants indicatifs (règle 8) | V1, V2 |
-
-Le corpus est vide au départ et se constitue au fil des dossiers : chaque `[À COMPLÉTER]` renseigné puis validé devient un bloc réutilisable. Un bloc a un statut (brouillon, validé, expiré), une preuve (obligatoire pour une référence ou un chiffre), un valideur et une date de validité. La recherche plein texte suffit tant que la base est petite ; la recherche sémantique n'est pas un prérequis.
-
-## Feuille de route
-
-**V1 — Répondre de bout en bout.** Tout le parcours, les deux points de validation, la base de connaissances interne et la réglementation de la commande publique.
-
-**V2 — Répondre plus souvent et mieux.** Proposition à arbitrer après usage réel de la V1 (critères de passage en section 8.2 du PRD, seuils à fixer).
-
-| Epic | Intitulé | Version |
-|---|---|---|
-| E1 | Utilisateurs, profils et traçabilité | V1 |
-| E2 | Dossiers et dépôt du DCE | V1 |
-| E3 | Extraction du DCE et matrice de conformité | V1 |
-| E4 | Pré-qualification et décision GO/NO-GO | V1 |
-| E5 | Corpus validé | V1 |
-| E6 | Rédaction assistée de la réponse technique | V1 |
-| E7 | Offre financière | V1 |
-| E8 | Pièces administratives | V1 |
-| E9 | Contrôle final, validation et export | V1 |
-| E10 | Clôture et capitalisation | V1 |
-| E11 | Timesheet et coûts (temps humain, appels à l'API) | V1 |
-| E12 | Base de connaissances : archives, réglementation commande publique, historique | V1 |
-| E13 | Veille et import des annonces **(BOAMP)** | V2 |
-| E14 | Échéances et notifications | V2 |
-| E15 | Modifications du DCE et questions à l'acheteur | V2 |
-| E16 | Pilotage | V2 |
-| E17 | Capitalisation avancée du corpus | V2 |
-| E18 | Groupement et sous-traitance | V2 |
-| E19 | Base de connaissances étendue : réglementation métier et données d'attribution **(BOAMP)** | V2 |
-
-## Intégration BOAMP
-
-Le BOAMP (Bulletin officiel des annonces des marchés publics, édité par la DILA) alimente deux epics de la V2 : la veille des annonces (E13) et les données d'attribution (E19). Le PRD classe l'hypothèse « les données du BOAMP sont exploitables automatiquement » comme non vérifiée.
-
-**Ce qui suit a été vérifié par des appels réels à l'API le 18 novembre 2026.** La page officielle [Données ouvertes et API](https://www.boamp.fr/pages/donnees-ouvertes-et-api/) charge son contenu en JavaScript et n'a pas pu être lue automatiquement : les conditions d'usage ci-dessous viennent des réponses de l'API et de la mention de licence du site, et restent à relire sur cette page avant mise en service.
-
-### Fonctionnement
-
-Les données sont exposées par un portail Opendatasoft, via l'API **Explore v2.1** :
-
-```
-https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records
-```
-
-| Point | Constat |
-|---|---|
-| Authentification | Aucune : accès anonyme en lecture, pas de clé |
-| Format | JSON (`{"total_count": n, "results": [...]}`) |
-| Fraîcheur | Les avis parus le jour même sont présents |
-| Volume | ~1,73 million d'avis dans le jeu `boamp` |
-| Quota | En-têtes `x-ratelimit-limit: 2000000` par jour, `x-ratelimit-remaining`, `x-ratelimit-reset` (minuit UTC) |
-| Cache | `cache-control: max-age=60` |
-| Pagination | `limit` ≤ 100 par appel ; `offset + limit` ≤ 10 000 |
-| Gros volumes | `/exports/{csv,json,jsonl,parquet}` avec les mêmes filtres, sans plafond de pagination |
-| Licence | Licence Ouverte Etalab 2.0 (mention du site) : réutilisation libre, avec mention de la source et de la date de mise à jour |
-
-Les requêtes s'écrivent en ODSQL, par les paramètres `select`, `where`, `order_by`, `limit`, `offset` :
-
-- recherche plein texte : `search(objet, "handicap")`, ou `search("80500000")` sur tous les champs ;
-- égalité : `nature="APPEL_OFFRE"`, `type_marche="SERVICES"`, `code_departement="75"` ;
-- dates : `dateparution>=date'2026-11-01'`, `datelimitereponse>=now()` ;
-- combinaisons avec `and`, `or` et parenthèses.
-
-Le catalogue contient aussi des jeux de test ou de recette (`*_qualification`, `*_preprod`, `*_recette`…) à ignorer, et deux jeux utiles : `liste-mots-descripteurs-boamp` (les 375 descripteurs) et `joue` (correspondance avec les références TED).
-
-### Champs utiles
-
-| Champ | Contenu | Usage dans APPAO |
-|---|---|---|
-| `idweb` | Identifiant de l'avis (ex. `26-110554`) | Clé de dédoublonnage |
-| `objet` | Intitulé du marché | Affichage, recherche par mots-clés |
-| `nomacheteur` | Acheteur | Affichage, préremplissage du dossier |
-| `dateparution`, `datelimitereponse`, `datefindiffusion` | Dates | Tri, filtre des avis encore ouverts, date limite du dossier |
-| `nature` | `APPEL_OFFRE`, `ATTRIBUTION`, `RECTIFICATIF`, `ANNULATION`, `PRE-INFORMATION`… | Distingue annonces (E13), attributions (E19) et rectificatifs (E15) |
-| `famille` | `JOUE` (européen), `FNS` (90 k€ à seuils européens), `MAPA`, `DSP`, `DIVERS` | Indique la tranche de montant et le format de `donnees` |
-| `type_marche` | `SERVICES`, `TRAVAUX`, `FOURNITURES` | Filtre : FrenchFlair ne vise que les services |
-| `code_departement` | Départements de publication (liste) | Critère de zone |
-| `descripteur_code`, `descripteur_libelle` | Mots-clés BOAMP (liste) | Critère de veille |
-| `titulaire` | Attributaire(s), sur les avis d'attribution | E19 |
-| `annonce_lie`, `annonces_anterieures` | `idweb` des avis liés | Relie un rectificatif ou une attribution à l'avis initial |
-| `url_avis` | Lien vers l'avis sur boamp.fr | « Lien vers l'annonce » du dossier |
-| `donnees` | **Chaîne JSON** contenant l'avis complet | CPV, lots, critères, montants, lien vers le DCE |
-
-Le champ `donnees` doit être désérialisé, et sa structure change selon la famille et la version de schéma (`source_schema`) : formulaire national simplifié (`FNSimple`) pour les avis nationaux, **eForms** (arborescence UBL, `ContractNotice` ou `ContractAwardNotice`) pour les avis européens. Un même nœud est tantôt un objet, tantôt une liste, selon qu'il y a un ou plusieurs lots. Il faut un extracteur par format, tolérant aux champs absents.
-
-### Exemple : annonces ouvertes (E13)
+**1. Installer les dépendances.**
 
 ```bash
-curl -G "https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records" \
-  --data-urlencode 'select=idweb,objet,nomacheteur,dateparution,datelimitereponse,code_departement,descripteur_libelle,url_avis' \
-  --data-urlencode 'where=(search(objet,"handicap") or search(objet,"QVCT") or search(objet,"diversité")) and nature="APPEL_OFFRE" and type_marche="SERVICES" and datelimitereponse>=now()' \
-  --data-urlencode 'order_by=dateparution desc' \
-  --data-urlencode 'limit=100'
+npm install
 ```
 
-### Exemple : attributions comparables (E19)
+npm peut afficher un avertissement `allow-scripts` au sujet d'esbuild (script d'installation non autorisé). Sur le poste de développement, il n'a empêché ni les tests ni la construction.
+
+**2. Démarrer Supabase en local.** Le premier démarrage télécharge les images Docker (plusieurs minutes), crée la base, applique les migrations de `supabase/migrations/` et charge `supabase/seed.sql` (la banque de mots-clés et le socle provisoire de la fiche contexte).
 
 ```bash
-curl -G "https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records" \
-  --data-urlencode 'select=idweb,objet,nomacheteur,titulaire,dateparution,annonce_lie,famille,donnees' \
-  --data-urlencode 'where=nature="ATTRIBUTION" and search(objet,"handicap")' \
-  --data-urlencode 'order_by=dateparution desc' \
-  --data-urlencode 'limit=100'
+npx supabase start
 ```
 
-Cette requête renvoyait 1 293 avis d'attribution le jour du test.
+**3. Créer le fichier de configuration.** Copiez le modèle, puis renseignez les clés.
 
-### Conséquences pour le produit
+```bash
+cp .env.example .env.local
+npx supabase status -o env
+```
 
-**E13 — Veille et import des annonces**
+La seconde commande affiche les valeurs de Supabase local. Reportez-les dans `.env.local` :
 
-- **Faisable sans obstacle technique** : pas de clé, quota très large, données du jour. Une synchronisation quotidienne par profil de veille, filtrée sur `dateparution` depuis le dernier passage et dédoublonnée sur `idweb`, suffit.
-- **Mots-clés, zones (US-13.1)** : couverts par `search()`, `code_departement` et les descripteurs.
-- **Codes CPV (US-13.1)** : il n'existe pas de champ CPV filtrable. Le code se trouve dans `donnees` ; `search("80500000")` le retrouve en plein texte (52 avis depuis le 1er octobre 2026 lors du test), mais sans gérer la hiérarchie des codes. Un filtrage CPV exact doit se faire après récupération, côté APPAO.
-- **Montants (US-13.1)** : pas de champ de montant estimé au premier niveau, et il est souvent absent de l'avis. `famille` donne seulement une tranche. Le critère de montant ne peut être qu'approximatif.
-- **Bruit** : les mots-clés seuls ramènent des faux positifs. Sur le test, « handicap » renvoie aussi une assurance construction pour des travaux d'accessibilité et du transport d'usagers. Le filtre `type_marche="SERVICES"` et le tri humain (US-13.4, écarter une annonce) restent nécessaires.
-- **Préremplissage du dossier (US-13.3)** : intitulé, acheteur, lien et date limite sont directement disponibles, ce qui couvre les champs minimaux de l'US-2.1.
-- **Le DCE n'est pas dans l'API.** L'avis fournit au mieux un lien vers le profil acheteur (`urlDocConsul` dans `donnees` pour les avis nationaux), où le retrait demande souvent une identification. Le dépôt du DCE reste manuel (E2), y compris en V2.
-- **Couverture** : le BOAMP ne contient pas tous les marchés. Les petits marchés à procédure adaptée peuvent n'être publiés que sur le profil de l'acheteur. Le PRD prévoit « autres sources à étudier » ; ce point pèsera si FrenchFlair vise surtout des marchés de faible montant.
+| Dans `.env.local` | Valeur affichée par `npx supabase status -o env` |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `API_URL` (en local : `http://127.0.0.1:54321`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` |
+| `SUPABASE_SERVICE_ROLE_KEY` | `SERVICE_ROLE_KEY` |
 
-**E15 — Modifications du DCE**
+Collez votre clé d'API Claude dans `ANTHROPIC_API_KEY`. Le fichier `.env.local` contient des secrets : ne le partagez pas et ne le versionnez pas (il est déjà ignoré par `.gitignore`). La clé de service et la clé d'API ne sont lues que par le serveur ; elles n'arrivent jamais dans le navigateur.
 
-- Les avis rectificatifs et d'annulation sont publiés (`nature="RECTIFICATIF"`, `"ANNULATION"`) et reliés à l'avis initial par `annonce_lie`. La veille peut donc signaler qu'un dossier en cours a fait l'objet d'un rectificatif, ce que le PRD ne prévoit pas explicitement.
+**4. Créer le premier compte administrateur.** Il n'y a pas d'inscription libre : ce premier compte se crée en ligne de commande, les suivants depuis l'écran « Comptes ». Choisissez votre adresse, votre nom et un mot de passe d'au moins 12 caractères.
 
-**E19 — Données d'attribution**
+```bash
+APPAO_ADMIN_EMAIL=vous@frenchflair.fr APPAO_ADMIN_MOT_DE_PASSE='un-mot-de-passe-solide' APPAO_ADMIN_NOM="Prénom Nom" npm run creer-admin
+```
 
-- **Acheteur, objet, attributaire, date, source (US-19.2)** : disponibles directement (`nomacheteur`, `objet`, `titulaire`, `dateparution`, `url_avis`).
-- **Montant** : uniquement dans `donnees`, à extraire selon le format. Attention à sa nature : sur les accords-cadres, très fréquents dans les prestations visées, le montant publié est un **maximum de l'accord-cadre**, pas un prix payé ni un prix unitaire. L'afficher comme indication pour une ligne de BPU (US-19.4, règle 8) serait trompeur sans préciser ce qu'il représente. Le libellé du montant doit accompagner chaque valeur affichée.
-- **Nombre d'offres reçues** : les avis d'attribution eForms le publient. C'est un fait publié, pas une estimation ; l'afficher ou non relève d'un arbitrage au regard de la règle 7 (pas d'estimation de concurrence).
-- **Comparabilité** : mêmes limites que pour la veille (CPV non filtrable nativement, mots-clés bruités).
+Le script répond « Compte administrateur créé pour … ». Si l'adresse existe déjà, il repasse le compte administrateur et actif sans toucher à son mot de passe.
 
-**Règles communes**
+**5. Lancer l'application.**
 
-- Les données BOAMP sont des données publiques de couche D : elles ne parlent jamais au nom de FrenchFlair et sont toujours affichées avec leur source (`url_avis`) et leur date.
-- La licence impose de mentionner la source et la date de mise à jour.
-- Les appels au BOAMP se font côté serveur, comme toute opération (section 11.1 du PRD).
+```bash
+npm run dev
+```
 
-## Exigences non fonctionnelles
+Pour l'utiliser au quotidien, préférez la version optimisée :
 
-Obligatoires dès la V1 (section 11 du PRD) :
+```bash
+npm run build
+npm start
+```
 
-- **Sécurité** : aucun secret dans le code ni dans le dépôt ; aucun fichier en accès public (liens temporaires pour utilisateurs authentifiés) ; contrôle des droits côté serveur pour toute opération, traitements IA et recherches compris ; clé d'API Anthropic dans un coffre de secrets, utilisée côté serveur uniquement, jamais réaffichée ; revue de sécurité avant mise en service.
-- **Traçabilité** : historique non modifiable par dossier ; sources et valideur de chaque texte ; décision GO/NO-GO motivée ; journal de chaque appel à l'API (dossier, étape, utilisateur, modèle, tokens, coût) ; journal des actions d'administration.
-- **Maintenabilité** : un seul fournisseur de modèle d'IA (Anthropic), un seul chemin de traitement par fonction ; schéma de base reconstructible depuis le dépôt ; documentation suffisante pour une reprise par un autre développeur.
+Dans les deux cas, le terminal affiche « Collecte automatique planifiée à 7h et 19h (heure de Paris). » au démarrage.
 
-## Hors périmètre
+**6. Ouvrir Appao** à l'adresse [http://localhost:3000](http://localhost:3000) et vous connecter avec le compte créé à l'étape 4.
 
-Multi-entreprise ; profils configurables ; dépôt automatique sur les profils acheteurs ; génération au format FrenchFlair quand l'acheteur impose un cadre ; toute génération de prix, de score de succès ou d'estimation de concurrence par l'IA ; blocage des appels à l'API en cas de dépassement de budget ; suivi du temps par chronomètre ; calcul de facteurs de succès ou d'échec.
+Pour remplir l'outil tout de suite sans attendre 7h ou 19h : « Administration », puis « Collecte », puis « Collecter les 300 derniers avis ». La collecte prend moins d'une minute ; la page affiche sa progression puis son bilan.
 
-## Questions ouvertes
+## Les rôles
 
-Reprises du PRD (section 14), elles conditionnent le démarrage du développement :
+| Rôle | Ce qu'il peut faire |
+|---|---|
+| Administrateur | Tout : lancer une collecte, gérer les mots-clés, modifier la fiche contexte, créer et gérer les comptes, vider les offres. Il peut aussi décider GO ou NO-GO. |
+| Validateur | Décider GO ou NO-GO, annuler un GO, reprendre une offre écartée par l'IA ou par un NO-GO, et tout consulter. |
+| Lecteur | Tout consulter en lecture seule. Il ne voit ni les boutons de décision ni l'administration. |
 
-- Pile technique et hébergement, au regard des exigences de sécurité
-- Qui développe et qui maintient la plateforme
-- Premier préparateur et temps disponible ; détenteur du profil administrateur
-- Critères de la grille GO/NO-GO ; marchés à cibler en priorité ; volume annuel visé
-- Seuils de passage à la V2
-- Sources réglementaires à surveiller ; archives à verser au démarrage
-- Coûts horaires par profil ; budget mensuel de l'API et seuils d'alerte
+L'administrateur crée les comptes dans « Administration », puis « Comptes », et transmet lui-même le mot de passe initial à la personne.
 
-Ajoutées par l'analyse du BOAMP :
+## Réglages
 
-- Relire les conditions d'usage sur la page officielle du BOAMP (non lisible automatiquement)
-- Quelles sources compléter pour les marchés absents du BOAMP ?
-- Afficher ou non le nombre d'offres reçues publié dans les avis d'attribution ?
-- Comment libeller les montants d'accords-cadres pour qu'ils ne soient pas lus comme des prix ?
+Les réglages se trouvent dans `.env.local`. Après une modification, arrêtez puis relancez l'application (`npm run dev`, ou `npm run build` puis `npm start`).
+
+- `APPAO_MODELE_IA` : le modèle Claude utilisé pour le tri et pour tirer les règles des NO-GO. Valeur par défaut : `claude-opus-5-5`. Indiquez l'identifiant exact du modèle.
+- `APPAO_SEUIL_CONFIANCE` : en dessous de ce niveau de confiance (de 0 à 100), une offre est signalée « à vérifier ». Valeur par défaut : `60`.
+- `APPAO_PLANIFICATEUR` : mettez `0` pour couper la collecte automatique de 7h et 19h. Elle est active par défaut.
+- `APPAO_DUREE_MAX_COLLECTE_MIN` : durée maximale d'une collecte, en minutes (valeur par défaut : `60`). Passé ce délai, plus rien n'est envoyé à l'IA : la collecte se termine normalement, les offres restantes attendent la collecte suivante, et le bilan l'indique (« Durée maximale atteinte : … »).
+- `ANTHROPIC_API_KEY` : vide ou absente, le tri par l'IA est désactivé ; les offres gardées par les mots-clés attendent, et elles seront triées à la première collecte faite avec une clé.
+
+Le coût affiché dans l'historique des collectes se calcule avec les tarifs de l'API Claude inscrits dans `src/lib/ia/tarifs.ts` (dollars par million de jetons, par modèle) : mettez-les à jour dans ce fichier quand ils changent, puis reconstruisez l'application. La table contient aussi les modèles de repli que l'API peut utiliser quand le modèle demandé refuse une requête (`claude-opus-5`, `claude-opus-4-8`, `claude-sonnet-5`) ; leur tarif de lecture de cache est estimé. Si une réponse vient d'un modèle absent de la table, le coût affiché est un minimum (« au moins 0,43 $ »).
+
+Les autres réglages se font dans l'application, par l'administrateur :
+
+- **La fiche contexte** (« Administration », puis « Fiche contexte ») : c'est ce que l'IA lit avant chaque avis. Le **socle livré est provisoire** : il a été rédigé à partir de la présentation du projet pour tester le circuit, et il est marqué « Socle provisoire » à l'écran. Remplacez-le par la présentation validée par FrenchFlair (ce qu'elle fait, ce qu'elle ne fait pas, ses contraintes). La même page liste les règles apprises, que vous pouvez modifier, désactiver ou supprimer.
+- **Les mots-clés** (« Administration », puis « Mots-clés ») : un avis qui ne contient aucun mot de la banque est écarté sans passer par l'IA, et seul son numéro est conservé. Ajouter un mot plus tard ne fait pas revenir les avis déjà écartés : pour les retrier, il faut vider les offres puis relancer une collecte.
+
+## Limites à connaître
+
+- **La collecte automatique ne tourne que tant que l'application tourne** (`npm run dev` ou `npm start`). Si le poste est éteint ou l'application arrêtée à 7h ou 19h, la collecte n'a pas lieu. La collecte automatique suivante rattrape le retard : elle reprend tous les avis parus depuis le jour de la dernière collecte automatique réussie. Une collecte lancée à la main ne compte pas pour ce rattrapage, car elle ne lit que les 300 derniers avis. Si le retard dépasse ce que l'API du BOAMP laisse lire d'un coup (10 000 avis), la collecte se rabat sur les 300 derniers avis et l'écrit dans son bilan : « Trop d'avis à rattraper : seuls les 300 derniers ont été lus. »
+- Le BOAMP ne publie que l'avis : le dossier de consultation (cahier des charges) reste sur la plateforme de l'acheteur, accessible par le lien « Voir l'avis sur le BOAMP ».
+- Certains avis n'ont pas de date limite renseignée au BOAMP alors que leur texte en mentionne une. Appao ne peut pas les écarter comme expirés ; le résumé de l'IA le signale en général.
+
+## Arrêter et reprendre
+
+- Arrêter l'application : `Ctrl+C` dans le terminal où elle tourne (ou un `kill` simple du processus). Sans collecte en cours, l'application s'arrête en quelques secondes au plus, même avec des onglets ouverts. Si une collecte tourne, elle se termine d'abord (« Arrêt demandé : la collecte en cours se termine d'abord. ») ; un second `Ctrl+C` l'arrête tout de suite : elle est enregistrée en échec (« Collecte interrompue par l'arrêt du serveur. ») et la suivante peut être lancée sans attendre. Avec `npm run dev`, un seul `Ctrl+C` suffit à interrompre la collecte de cette façon.
+- Arrêter Supabase (les données sont conservées) :
+
+  ```bash
+  npx supabase stop
+  ```
+
+- Reprendre plus tard : `npx supabase start`, puis `npm run dev` (ou `npm start` après `npm run build`).
+
+## Sauvegarder la base locale
+
+La base Supabase locale est le **seul exemplaire** des offres, des décisions, des règles apprises et des comptes : rien n'est copié ailleurs. Sauvegardez-la régulièrement, et toujours avant `npx supabase db reset` ou `npm run test:db`. Supabase doit tourner. La commande passe par le `pg_dump` du conteneur de la base, qui a la même version que le serveur :
+
+```bash
+docker exec supabase_db_Appao pg_dump -U postgres -d postgres --data-only --schema=public --schema=auth > sauvegarde-appao-$(date +%F).sql
+```
+
+Le fichier contient des données personnelles (comptes, mots de passe chiffrés) : rangez-le hors du projet, en lieu sûr. Pour sauvegarder seulement ce que `npm run test:db` et « Vider les offres » effacent, remplacez `--schema=public --schema=auth` par `--table=public.offres --table=public.offres_ecartees --table=public.regles_apprises --table=public.collectes` ; ces données se rechargent, une fois ces tables vides, par `docker exec -i supabase_db_Appao psql -U postgres -d postgres < fichier.sql`.
+
+## Remettre à zéro
+
+- **Vider les offres**, depuis « Administration », puis « Vider les offres » : efface les offres, les décisions, les offres écartées, les règles apprises et l'historique des collectes. Les comptes, les mots-clés et le socle sont conservés. Il faut taper `RÉINITIALISER` pour confirmer.
+- **Tout recréer**, base comprise : `npx supabase db reset`. Cette commande efface aussi les comptes, les mots-clés modifiés et le socle modifié, puis recharge les migrations et `supabase/seed.sql`. Recréez ensuite l'administrateur avec `npm run creer-admin` (étape 4).
+
+## Commandes de développement
+
+| Commande | Rôle |
+|---|---|
+| `npm test` | Tests unitaires (Vitest). L'API du BOAMP et l'API Claude y sont simulées. |
+| `APPAO_TESTS_DESTRUCTIFS=1 npm run test:db` | Tests d'intégration sur la base Supabase locale (Supabase doit tourner). **Attention : ces tests vident les offres, les offres écartées, les règles apprises et l'historique des collectes de votre base locale**, qui est aussi la base de l'application : sauvegardez-la d'abord (voir « Sauvegarder la base locale »). Les comptes, les mots-clés et le socle sont conservés. Sans `APPAO_TESTS_DESTRUCTIFS=1`, la commande refuse de démarrer et rappelle ce qu'elle effacerait. |
+| `npm run lint` | Vérification du code par ESLint. |
+| `npm run build` | Construction de la version optimisée. |
+| `npm start` | Lancement de la version construite par `npm run build`. |
+| `npm run creer-admin` | Création ou réactivation d'un compte administrateur (voir l'étape 4). |
+
+`node scripts/semer-offres.mjs` remplit la base d'un **jeu de démonstration d'offres fictives** (offres à décider, retenues, écartées et une règle) pour regarder les écrans sans attendre une collecte. Ne le lancez pas sur une base utilisée pour de vrai : les offres fictives se mêleraient aux vraies.
+
+Le studio de la base locale est accessible à l'adresse [http://127.0.0.1:54323](http://127.0.0.1:54323) tant que Supabase tourne.

@@ -1,0 +1,57 @@
+{
+  "idweb": "26-115301",
+  "id": "26_115301",
+  "contractfolderid": null,
+  "objet": "AMENAGEMENT D'UNE SALLE DE CONVIVIALITE DANS UN BATIMENT COMMUNAL EXISTANT",
+  "filename": "26-115301",
+  "famille": "FNS",
+  "code_departement": [
+    "21"
+  ],
+  "code_departement_prestation": null,
+  "famille_libelle": "Marchés entre 90 k€ et seuils européens",
+  "dateparution": "2026-11-27",
+  "datefindiffusion": "2026-12-27",
+  "datelimitereponse": null,
+  "nomacheteur": "Communbe des Goulles (21)",
+  "titulaire": null,
+  "perimetre": "FNSimple",
+  "type_procedure": null,
+  "soustype_procedure": null,
+  "procedure_libelle": "Procédure NC",
+  "procedure_categorise": "/",
+  "nature": "RECTIFICATIF",
+  "sousnature": null,
+  "nature_libelle": "Rectificatif",
+  "sousnature_libelle": "Rectificatif",
+  "nature_categorise": "rectificatif/standard",
+  "nature_categorise_libelle": "Rectificatif/",
+  "criteres": null,
+  "marche_public_simplifie": null,
+  "marche_public_simplifie_label": null,
+  "etat": "RECTIFICATIF",
+  "descripteur_code": [
+    "33"
+  ],
+  "dc": [
+    "33"
+  ],
+  "descripteur_libelle": [
+    "Bâtiment"
+  ],
+  "type_marche": [
+    "TRAVAUX"
+  ],
+  "type_marche_facette": [
+    "Travaux"
+  ],
+  "type_avis": null,
+  "annonce_lie": [
+    "26-109370"
+  ],
+  "annonces_anterieures": null,
+  "source_schema": "3.2.5",
+  "gestion": "{\"REFERENCE\": {\"IDWEB\": \"26-115301\", \"TYPE_AVIS\": {\"FAMILLE\": {\"FNS\": \"\"}, \"PERIMETRE\": {\"FNSimple\": \"\"}, \"NATURE\": {\"RECTIFICATIF\": \"\"}, \"STATUT\": {\"RECTIFICATIF\": \"\"}}, \"ANNONCE_ANTERIEUR\": {\"IDWEB\": \"26-109370\"}}, \"INDEXATION\": {\"SCHEMA\": \"3.2.5\", \"NOMORGANISME\": \"Communbe des Goulles (21)\", \"DATE_PUBLICATION\": \"2026-11-27\", \"DATE_FIN_DIFFUSION\": \"2026-12-27\", \"DESCRIPTEURS\": {\"DESCRIPTEUR\": {\"CODE\": \"33\", \"LIBELLE\": \"Bâtiment\"}}, \"NATURE_MARCHE\": {\"TRAVAUX\": \"\"}, \"DEP_PUBLICATION\": \"21\", \"RESUME_OBJET\": \"AMENAGEMENT D'UNE SALLE DE CONVIVIALITE DANS UN BATIMENT COMMUNAL EXISTANT\"}}",
+  "donnees": "{\"FNSimple\": {\"organisme\": {\"nomOfficiel\": \"Communbe des Goulles (21)\", \"typeIdentificationNational\": {\"siret\": \"\"}, \"codeIdentificationNational\": \"21210303000012\", \"ville\": \"Les Goulles\", \"cp\": \"21520\", \"grpCommandes\": {\"non\": \"\"}}, \"rectificatif\": {\"avisInitial\": {\"idWeb\": \"26-109370\"}, \"natureMarche\": {\"intitule\": \"AMENAGEMENT D'UNE SALLE DE CONVIVIALITE DANS UN BATIMENT COMMUNAL EXISTANT\", \"codeCPV\": {\"objetPrincipal\": {\"classPrincipale\": \"45453000\"}}, \"natureMarche\": {\"travaux\": \"\"}, \"description\": \"AMENAGEMENT D'UNE SALLE DE CONVIVIALITE DANS UN BATIMENT COMMUNAL EXISTANT\"}, \"infosRectif\": \"La DLRO est repoussée au jeudi 17 décembre 2026, 12 h 00\"}}}",
+  "url_avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-115301"
+}

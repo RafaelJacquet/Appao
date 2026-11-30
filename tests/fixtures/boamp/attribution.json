@@ -1,0 +1,63 @@
+{
+  "idweb": "26-115345",
+  "id": "26_115345",
+  "contractfolderid": null,
+  "objet": "26029 - Maintenance Preventive Et Corrective Des Installations De Froid Industriel Du G.H.T. Ouest Herault",
+  "filename": "26-115345",
+  "famille": "FNS",
+  "code_departement": [
+    "34"
+  ],
+  "code_departement_prestation": null,
+  "famille_libelle": "Marchés entre 90 k€ et seuils européens",
+  "dateparution": "2026-11-27",
+  "datefindiffusion": "2027-02-24",
+  "datelimitereponse": null,
+  "nomacheteur": "Centre Hospitalier de Béziers",
+  "titulaire": null,
+  "perimetre": "FNSimple",
+  "type_procedure": null,
+  "soustype_procedure": null,
+  "procedure_libelle": "Procédure NC",
+  "procedure_categorise": "/",
+  "nature": "ATTRIBUTION",
+  "sousnature": null,
+  "nature_libelle": "Résultat de marché",
+  "sousnature_libelle": null,
+  "nature_categorise": "attribution/standard",
+  "nature_categorise_libelle": "Résultat de marché/",
+  "criteres": [
+    "environnementaux"
+  ],
+  "marche_public_simplifie": null,
+  "marche_public_simplifie_label": null,
+  "etat": "INITIAL",
+  "descripteur_code": [
+    "56",
+    "196"
+  ],
+  "dc": [
+    "56",
+    "196"
+  ],
+  "descripteur_libelle": [
+    "Chambre froide",
+    "Maintenance"
+  ],
+  "type_marche": [
+    "SERVICES"
+  ],
+  "type_marche_facette": [
+    "Services"
+  ],
+  "type_avis": [
+    "10",
+    "6"
+  ],
+  "annonce_lie": null,
+  "annonces_anterieures": null,
+  "source_schema": "3.2.5",
+  "gestion": "{\"REFERENCE\": {\"IDWEB\": \"26-115345\", \"TYPE_AVIS\": {\"FAMILLE\": {\"FNS\": \"\"}, \"PERIMETRE\": {\"FNSimple\": \"\"}, \"NATURE\": {\"ATTRIBUTION\": \"\"}, \"STATUT\": {\"INITIAL\": \"\"}}}, \"INDEXATION\": {\"SCHEMA\": \"3.2.5\", \"NOMORGANISME\": \"Centre Hospitalier de Béziers\", \"DATE_PUBLICATION\": \"2026-11-27\", \"DATE_FIN_DIFFUSION\": \"2027-02-24\", \"DESCRIPTEURS\": {\"DESCRIPTEUR\": [{\"CODE\": \"56\", \"LIBELLE\": \"Chambre froide\"}, {\"CODE\": \"196\", \"LIBELLE\": \"Maintenance\"}]}, \"NATURE_MARCHE\": {\"SERVICES\": \"\"}, \"CRITERES_SOCIAUX_ENV\": {\"ENVIRONNEMENTAUX\": \"\"}, \"DEP_PUBLICATION\": \"34\", \"RESUME_OBJET\": \"26029 - Maintenance Preventive Et Corrective Des Installations De Froid Industriel Du G.H.T. Ouest Herault\"}}",
+  "donnees": "{\"FNSimple\": {\"organisme\": {\"nomOfficiel\": \"Centre Hospitalier de Béziers\", \"typeIdentificationNational\": {\"siret\": \"\"}, \"codeIdentificationNational\": \"26340011100013\", \"ville\": \"BEZIERS\", \"cp\": \"34525\", \"grpCommandes\": {\"non\": \"\"}}, \"attribution\": {\"pasAvisInitial\": \"\", \"natureMarche\": {\"intitule\": \"26029 - MAINTENANCE PREVENTIVE ET CORRECTIVE DES INSTALLATIONS DE FROID INDUSTRIEL DU G.H.T. OUEST HERAULT\", \"codeCPV\": {\"objetPrincipal\": {\"classPrincipale\": \"50324200\"}}, \"natureMarche\": {\"services\": \"\"}, \"description\": \"Cette consultation concerne :\\n- A titre principal, un marché ordinaire : prestations de maintenance inclus dans le contrat de maintenance de base (prix global et forfaitaire). Concerne la maintenance préventive prévues à l'article 5.1 du CCTP\\n- A titre secondaire, un accord-cadre à bons de commandes : prestations de maintenance curatives décrites à l'article 5.2 du CCTP (prix unitaires)\", \"criteresAttrib\": \"énoncé dans le Rc\"}, \"attributionMarche\": \"Date d'attribution : 27/11/26\\nMarché n° : 20260177\\nMci, 60 Av De Verdun, 06800 Cagnes-Sur-Mer\\nMontant Ht  : 96 520,00 Euros\\nSous-traitance : non\"}}}",
+  "url_avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-115345"
+}

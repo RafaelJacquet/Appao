@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+:root {
+  --encre: #1A0033;
+  --violet: #4B0090;
+  --fond: #FFFFFF;
+  --alerte: #8A2A00;
+}
+
+@theme inline {
+  --color-encre: var(--encre);
+  --color-violet: var(--violet);
+  --color-fond: var(--fond);
+  --color-alerte: var(--alerte);
+  --font-sans: var(--font-plus-jakarta-sans), sans-serif;
+}
+
+body {
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--font-sans);
+}
+
+/* Focus clavier visible partout (couche de base : un utilitaire comme `outline-none` peut le remplacer). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 2px;
+  }
+}
+
+/* ───── Registre : tableau des offres ───── */
+.registre {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.registre th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: rgb(26 0 51 / 0.64);
+  padding: 9px 12px;
+  border-bottom: 1px solid rgb(26 0 51 / 0.14);
+  white-space: nowrap;
+}
+.registre td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgb(26 0 51 / 0.08);
+  vertical-align: top;
+}
+.registre th:first-child,
+.registre td:first-child {
+  padding-left: 0;
+}
+.registre tr.ligne-ouvrable {
+  cursor: pointer;
+}
+.registre tr.ligne-ouvrable:hover > td {
+  background: rgb(75 0 144 / 0.025);
+}
+.registre tr.ligne-ouverte > td,
+.registre tr.ligne-ouverte:hover > td,
+.registre tr.ligne-detail > td {
+  background: rgb(75 0 144 / 0.045);
+}
+.registre tr.ligne-ouverte > td {
+  border-bottom-color: transparent;
+}
+.registre tr.ligne-ouverte > td:first-child,
+.registre tr.ligne-detail > td {
+  padding-left: 16px;
+}
+.registre tr.ligne-detail > td {
+  padding-top: 4px;
+  padding-bottom: 28px;
+  padding-right: 16px;
+}
+
+/* Seul mouvement de l'interface : l'ouverture d'une ligne, en réponse au clic. */
+@keyframes ouverture-ligne {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.detail-ouvert {
+  animation: ouverture-ligne 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-ouvert {
+    animation: none;
+  }
+}
+
+/* Sous 720 px : une offre = un bloc, sans défilement horizontal. */
+@media (max-width: 719px) {
+  .registre,
+  .registre tbody,
+  .registre tr,
+  .registre td {
+    display: block;
+    width: 100%;
+  }
+  .registre thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .registre tr.ligne-ouvrable,
+  .registre tr.ligne-simple {
+    padding: 14px 0;
+    border-bottom: 1px solid rgb(26 0 51 / 0.1);
+  }
+  .registre tr.ligne-ouverte {
+    border-bottom-color: transparent;
+    padding-left: 12px;
+    padding-right: 12px;
+    background: rgb(75 0 144 / 0.045);
+  }
+  .registre td,
+  .registre tr.ligne-ouverte > td,
+  .registre tr.ligne-ouverte > td:first-child {
+    border: 0;
+    padding: 3px 0;
+    background: transparent;
+  }
+  .registre tr.ligne-ouvrable:hover > td,
+  .registre tr.ligne-ouverte:hover > td {
+    background: transparent;
+  }
+  .registre td:first-child {
+    padding-bottom: 8px;
+  }
+  .registre td.cellule-action {
+    text-align: left;
+    padding-top: 10px;
+  }
+  /* Les cellules d'une offre s'alignent sur son titre, après le chevron. */
+  .registre tr.ligne-ouvrable > td:not(:first-child) {
+    padding-left: 22px;
+  }
+  .registre td[data-libelle]::before {
+    content: attr(data-libelle) " : ";
+    color: rgb(26 0 51 / 0.64);
+  }
+  .registre td.cellule-date > *,
+  .registre td.cellule-confiance > * {
+    display: inline;
+  }
+  .registre td.cellule-date > * + *,
+  .registre td.cellule-confiance > * + * {
+    margin-left: 0.35em;
+  }
+  .registre tr.ligne-detail {
+    padding: 0 12px 24px;
+    background: rgb(75 0 144 / 0.045);
+    border-bottom: 1px solid rgb(26 0 51 / 0.1);
+  }
+  .registre tr.ligne-detail > td {
+    padding: 8px 0 0;
+    background: transparent;
+  }
+}
+
+/* Colonnes de nombres : alignées à droite quand le tableau est un tableau (720 px et plus). */
+@media (min-width: 720px) {
+  .registre .cellule-nombre {
+    text-align: right;
+  }
+}
+
+/* Fiche contexte : la règle visée par un lien (« Écartées », #regle-ID) est mise en évidence. */
+.regle:target {
+  background: rgb(75 0 144 / 0.045);
+  padding-left: 12px;
+  padding-right: 12px;
+}
